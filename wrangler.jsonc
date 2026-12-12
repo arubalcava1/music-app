@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Must match the Worker's name in the Cloudflare dashboard.
-  "name": "fretwork",
+  "name": "music-app",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -13,7 +13,7 @@
     {
       // lets the worker call itself (used by OpenNext for caching)
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "fretwork"
+      "service": "music-app"
     }
   ],
   "observability": { "enabled": true }

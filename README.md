@@ -41,7 +41,7 @@ The app runs on Cloudflare Workers via [OpenNext](https://opennext.js.org/cloudf
   - Optional variable: `NEXT_PUBLIC_SITE_URL`
 - **From your machine:** `npm run deploy`. Test the Worker locally first with `npm run preview`.
 
-The Worker name in `wrangler.jsonc` (`fretwork`) must match the name in the Cloudflare dashboard.
+The Worker name in `wrangler.jsonc` (`music-app`) must match the name in the Cloudflare dashboard.
 
 ## Project structure
 
