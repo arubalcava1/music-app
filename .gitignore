@@ -6,6 +6,11 @@ coverage
 next-env.d.ts
 .vercel
 
+# Cloudflare / OpenNext build output
+.open-next
+.wrangler
+.dev.vars
+
 # environment files (keep the example)
 .env*
 !.env.example

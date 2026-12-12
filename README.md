@@ -31,6 +31,18 @@ npm run fetch-samples        # re-download the guitar samples into public/sample
 
 Optional: copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SITE_URL` to your domain (used for the sitemap and link previews).
 
+## Deploying (Cloudflare Workers)
+
+The app runs on Cloudflare Workers via [OpenNext](https://opennext.js.org/cloudflare). Config lives in `wrangler.jsonc` and `open-next.config.ts`.
+
+- **Git-connected builds** (Workers → Settings → Build):
+  - Build command: `npx opennextjs-cloudflare build`
+  - Deploy command: `npx opennextjs-cloudflare deploy`
+  - Optional variable: `NEXT_PUBLIC_SITE_URL`
+- **From your machine:** `npm run deploy`. Test the Worker locally first with `npm run preview`.
+
+The Worker name in `wrangler.jsonc` (`fretwork`) must match the name in the Cloudflare dashboard.
+
 ## Project structure
 
 ```
