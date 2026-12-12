@@ -1,0 +1,154 @@
+import { create } from "zustand";
+
+type ToneModule = typeof import("tone");
+
+/**
+ * Fretwork audio engine.
+ * - Tone.js is loaded lazily on the first user gesture (keeps it out of the initial bundle).
+ * - Real acoustic guitar samples (every third semitone, pitch-shifted in between).
+ * - Until the samples arrive, a plucked-string synth answers instantly so nothing is ever silent.
+ */
+
+const SAMPLE_NOTES = ["E2", "G2", "A#2", "C#3", "E3", "G3", "A#3", "C#4", "E4", "G4", "A#4", "C#5"];
+const fileFor = (n: string) => n.replace("#", "s") + ".mp3";
+
+export const useAudioStatus = create<{ status: "idle" | "loading" | "ready" | "error" }>(() => ({ status: "idle" }));
+
+let Tone: ToneModule | null = null;
+let sampler: import("tone").Sampler | null = null;
+let samplerReady = false;
+let plucks: import("tone").PluckSynth[] = [];
+let pluckIdx = 0;
+let drone: { stop: () => void } | null = null;
+let booting: Promise<void> | null = null;
+let volumeDb = -4;
+
+export function ensureAudio(): Promise<void> {
+  if (booting) return booting;
+  useAudioStatus.setState({ status: "loading" });
+  booting = (async () => {
+    const T = await import("tone");
+    Tone = T;
+    await T.start();
+    const limiter = new T.Limiter(-1).toDestination();
+    const reverb = new T.Reverb({ decay: 2.2, preDelay: 0.01, wet: 0.13 }).connect(limiter);
+    const bus = new T.Gain(1).connect(reverb);
+    T.getDestination().volume.value = volumeDb;
+
+    plucks = Array.from({ length: 8 }, () => new T.PluckSynth({ attackNoise: 1.2, dampening: 3600, resonance: 0.96 }).connect(bus));
+
+    sampler = new T.Sampler({
+      urls: Object.fromEntries(SAMPLE_NOTES.map((n) => [n, fileFor(n)])),
+      baseUrl: "/samples/guitar-acoustic/",
+      release: 1.4,
+      onload: () => {
+        samplerReady = true;
+        useAudioStatus.setState({ status: "ready" });
+      },
+      onerror: () => useAudioStatus.setState({ status: "error" }),
+    }).connect(bus);
+  })();
+  return booting;
+}
+
+/** Call from any pointer/keyboard handler; never blocks. */
+export function warmUp() {
+  void ensureAudio().catch(() => useAudioStatus.setState({ status: "error" }));
+}
+
+export function setVolume(linear: number) {
+  volumeDb = linear <= 0 ? -60 : 20 * Math.log10(linear) - 4;
+  if (Tone) Tone.getDestination().volume.rampTo(volumeDb, 0.05);
+}
+
+function voice(midi: number, time: number, velocity: number, duration: number) {
+  if (!Tone) return;
+  if (samplerReady && sampler) {
+    sampler.triggerAttackRelease(Tone.Frequency(midi, "midi").toFrequency(), duration, time, velocity);
+  } else {
+    const p = plucks[pluckIdx++ % plucks.length];
+    p.triggerAttack(Tone.Frequency(midi, "midi").toFrequency(), time);
+  }
+}
+
+export type PlayOptions = { delay?: number; velocity?: number; duration?: number };
+
+export async function playNote(midi: number, opts: PlayOptions = {}) {
+  await ensureAudio();
+  const t = Tone!.now() + 0.01 + (opts.delay ?? 0);
+  voice(midi, t, opts.velocity ?? 0.85, opts.duration ?? 2.6);
+}
+
+/** Strum: strings fire in order with a small human stagger. */
+export async function strum(midis: number[], opts: { direction?: "down" | "up"; gap?: number; velocity?: number; delay?: number } = {}) {
+  await ensureAudio();
+  const order = opts.direction === "up" ? [...midis].reverse() : midis;
+  const gap = opts.gap ?? 0.024;
+  const t0 = Tone!.now() + 0.01 + (opts.delay ?? 0);
+  order.forEach((m, i) => {
+    const jitter = (Math.random() - 0.5) * 0.006;
+    const vel = (opts.velocity ?? 0.85) * (opts.direction === "up" ? 0.8 : 1) * (0.92 + Math.random() * 0.08);
+    voice(m, t0 + i * gap + jitter, vel, 2.8);
+  });
+}
+
+/**
+ * Play notes one after another. `onStep(i)` fires in sync for UI highlights.
+ * Returns a cancel function.
+ */
+export function playSequence(midis: number[], opts: { gap?: number; velocity?: number; onStep?: (i: number) => void; onDone?: () => void } = {}) {
+  const gap = opts.gap ?? 0.28;
+  const timers: ReturnType<typeof setTimeout>[] = [];
+  let cancelled = false;
+  void ensureAudio().then(() => {
+    if (cancelled) return;
+    const t0 = Tone!.now() + 0.05;
+    midis.forEach((m, i) => {
+      voice(m, t0 + i * gap, opts.velocity ?? 0.8, 1.6);
+      timers.push(setTimeout(() => opts.onStep?.(i), 50 + i * gap * 1000));
+    });
+    timers.push(setTimeout(() => opts.onDone?.(), 50 + midis.length * gap * 1000 + 200));
+  });
+  return () => {
+    cancelled = true;
+    timers.forEach(clearTimeout);
+  };
+}
+
+/** A soft sustained root for practising scales against. */
+export async function startDrone(midi: number) {
+  await ensureAudio();
+  stopDrone();
+  const T = Tone!;
+  const filter = new T.Filter(800, "lowpass").toDestination();
+  const gain = new T.Gain(0).connect(filter);
+  const oscs = [
+    new T.Oscillator(T.Frequency(midi, "midi").toFrequency(), "triangle"),
+    new T.Oscillator(T.Frequency(midi - 12, "midi").toFrequency(), "sine"),
+    new T.Oscillator(T.Frequency(midi + 7, "midi").toFrequency(), "sine"),
+  ];
+  oscs.forEach((o, i) => {
+    o.volume.value = i === 2 ? -14 : -4;
+    o.connect(gain).start();
+  });
+  gain.gain.rampTo(0.12, 0.8);
+  drone = {
+    stop: () => {
+      gain.gain.rampTo(0, 0.5);
+      setTimeout(() => {
+        oscs.forEach((o) => o.stop().dispose());
+        gain.dispose();
+        filter.dispose();
+      }, 700);
+    },
+  };
+}
+
+export function stopDrone() {
+  drone?.stop();
+  drone = null;
+}
+
+export function isDroning() {
+  return drone !== null;
+}
