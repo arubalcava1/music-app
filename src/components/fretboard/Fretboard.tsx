@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { playNote, warmUp } from "@/lib/audio/engine";
 import { useSettings, useTuning } from "@/lib/store/settings";
-import { SHARP_NAMES } from "@/lib/theory/notes";
+import { SHARP_NAMES, pretty } from "@/lib/theory/notes";
 import { TONE_COLORS, type DotTone } from "@/lib/ui/tones";
 
 export type FretDot = {
@@ -28,12 +28,16 @@ type Props = {
   openMidi?: number[];
   ariaLabel: string;
   className?: string;
+  /** Strum the strings visually when the neck first appears (sound needs a user gesture first). */
+  introStrum?: boolean;
+  /** Called once, the first time anything on this neck is plucked. */
+  onFirstPluck?: () => void;
 };
 
 const GUTTER = 5; // % of width reserved left of the nut for open-string dots
 const GAUGES = [3.4, 2.8, 2.3, 1.7, 1.3, 1];
 
-export function Fretboard({ dots, frets = 15, height = 200, showNumbers = true, playable = true, onCell, openMidi, ariaLabel, className }: Props) {
+export function Fretboard({ dots, frets = 15, height = 200, showNumbers = true, playable = true, onCell, openMidi, ariaLabel, className, introStrum, onFirstPluck }: Props) {
   const tuning = useTuning();
   const capo = useSettings((s) => s.capo);
   const lefty = useSettings((s) => s.leftHanded);
@@ -54,14 +58,82 @@ export function Fretboard({ dots, frets = 15, height = 200, showNumbers = true, 
   const ring = useCallback((s: number) => {
     setRinging((r) => ({ ...r, [s]: (r[s] ?? 0) + 1 }));
     clearTimeout(timers.current[s]);
-    timers.current[s] = setTimeout(() => setRinging((r) => ({ ...r, [s]: 0 })), 720);
+    timers.current[s] = setTimeout(() => setRinging((r) => ({ ...r, [s]: 0 })), 1150);
   }, []);
 
+  const plucked = useRef(false);
   const pluck = (s: number, f: number) => {
     warmUp();
     ring(s);
     void playNote(open[s] + f);
+    if (!plucked.current) {
+      plucked.current = true;
+      onFirstPluck?.();
+    }
   };
+
+  // A visual strum, low string to high, as the neck appears.
+  useEffect(() => {
+    if (!introStrum) return;
+    const t = [0, 1, 2, 3, 4, 5].map((s) => setTimeout(() => ring(s), 420 + s * 55));
+    return () => t.forEach(clearTimeout);
+  }, [introStrum, ring]);
+
+  // ── Whole-string plucking: click or touch anywhere on a string; drag across strings to strum.
+  const pluckLayer = playable && !onCell;
+  const layerRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; s: number } | null>(null);
+  const [hover, setHover] = useState<{ s: number; f: number } | null>(null);
+
+  const cellAt = (clientX: number, clientY: number) => {
+    const r = layerRef.current!.getBoundingClientRect();
+    let x = ((clientX - r.left) / r.width) * 100;
+    const y = ((clientY - r.top) / r.height) * 100;
+    if (lefty) x = 100 - x;
+    let s = 0;
+    let best = Infinity;
+    for (let k = 0; k < 6; k++) {
+      const d = Math.abs(geo.rowTop(k) - y);
+      if (d < best) {
+        best = d;
+        s = k;
+      }
+    }
+    let f = 0;
+    if (x >= GUTTER) {
+      f = frets;
+      for (let i = 1; i <= frets; i++)
+        if (x < geo.L(i)) {
+          f = i;
+          break;
+        }
+    }
+    return { s, f: Math.max(f, capo) };
+  };
+
+  const onLayerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const c = cellAt(e.clientX, e.clientY);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { id: e.pointerId, s: c.s };
+    pluck(c.s, c.f);
+  };
+  const onLayerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const c = cellAt(e.clientX, e.clientY);
+    if (e.pointerType === "mouse") setHover((h) => (h && h.s === c.s && h.f === c.f ? h : c));
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId || c.s === d.s) return;
+    // pluck every string crossed, in order, like a real strum
+    const step = c.s > d.s ? 1 : -1;
+    for (let k = d.s + step; ; k += step) {
+      pluck(k, c.f);
+      if (k === c.s) break;
+    }
+    d.s = c.s;
+  };
+  const endDrag = () => {
+    drag.current = null;
+  };
+  const hoverHasDot = hover && dots.some((d) => d.string === hover.s && d.fret === hover.f);
 
   const inlays = [3, 5, 7, 9, 15, 17, 19, 21].filter((f) => f <= frets);
   const numbers = [3, 5, 7, 9, 12, 15, 17, 19, 21].filter((f) => f <= frets);
@@ -146,10 +218,37 @@ export function Fretboard({ dots, frets = 15, height = 200, showNumbers = true, 
                 marginTop: -g / 2,
                 borderRadius: 2,
                 background: s < 4 ? "repeating-linear-gradient(90deg,#d8cfbf 0 1px,#9b9284 1px 2px)" : "linear-gradient(180deg,#f6f2ea,#a59e92)",
-                boxShadow: "0 1.5px 1.5px rgba(0,0,0,.35)",
+                boxShadow: hover?.s === s ? "0 0 6px rgba(246,232,200,.55), 0 1.5px 1.5px rgba(0,0,0,.35)" : "0 1.5px 1.5px rgba(0,0,0,.35)",
+                filter: hover?.s === s ? "brightness(1.25)" : undefined,
               }}
             />
           ))}
+
+          {/* pluck layer: the whole neck is playable */}
+          {pluckLayer && (
+            <div
+              ref={layerRef}
+              aria-hidden
+              className="absolute inset-0 cursor-pointer select-none"
+              style={{ touchAction: "pan-x" }}
+              onPointerDown={onLayerDown}
+              onPointerMove={onLayerMove}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onPointerLeave={() => setHover(null)}
+            />
+          )}
+
+          {/* hover preview: where you are, and what it will sound */}
+          {pluckLayer && hover && !hoverHasDot && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute flex h-[22px] min-w-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-bone/60 bg-bone/20 px-1 text-[10px] font-semibold leading-none text-bone backdrop-blur-[1px]"
+              style={{ left: `${geo.X(geo.mid(hover.f))}%`, top: `${geo.rowTop(hover.s)}%` }}
+            >
+              {pretty(SHARP_NAMES[(open[hover.s] + hover.f) % 12])}
+            </span>
+          )}
 
           {/* answer cells */}
           {onCell &&

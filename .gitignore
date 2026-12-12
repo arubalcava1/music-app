@@ -4,5 +4,13 @@ out
 coverage
 *.tsbuildinfo
 next-env.d.ts
-.env*.local
 .vercel
+
+# environment files (keep the example)
+.env*
+!.env.example
+
+# logs and editor/OS clutter
+*.log
+.DS_Store
+.vscode/

@@ -71,14 +71,24 @@ body::before {
   font-variant-numeric: tabular-nums;
 }
 
-/* String vibration after a pluck. */
+/* String vibration after a pluck: a fast swing that decays, like a real string. */
 @keyframes string-vibrate {
-  0%, 100% { transform: translateY(0); }
-  25% { transform: translateY(-1.6px); }
-  75% { transform: translateY(1.6px); }
+  0% { transform: translateY(0); }
+  4% { transform: translateY(-2.2px); }
+  8% { transform: translateY(2px); }
+  12% { transform: translateY(-1.8px); }
+  16% { transform: translateY(1.6px); }
+  21% { transform: translateY(-1.35px); }
+  27% { transform: translateY(1.1px); }
+  34% { transform: translateY(-0.9px); }
+  42% { transform: translateY(0.7px); }
+  52% { transform: translateY(-0.5px); }
+  64% { transform: translateY(0.35px); }
+  78% { transform: translateY(-0.2px); }
+  100% { transform: translateY(0); }
 }
 .string-ring {
-  animation: string-vibrate 70ms linear 10;
+  animation: string-vibrate 1.1s linear 1;
 }
 
 @keyframes rise {

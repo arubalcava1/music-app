@@ -9,7 +9,7 @@ We're building a **guitar-only**, modern, premium reference + practice tool. Dec
 - **Business:** Free, no login, SEO-first (progress stored locally; accounts later)
 - **MVP:** Ear training · Chords + Scales · Keys & Progressions. Mic tuner + full tunings library are Phase 2 (MVP ships a curated tuning switcher).
 
-Working folder `C:\Users\andr3\Desktop\music-app` is empty, so this is a greenfield build.
+This is a greenfield build.
 
 ---
 
@@ -201,4 +201,4 @@ public/samples/{acoustic,electric}/
 - **Design QA:** contrast audit of the interval colors, and a reduced-motion pass
 
 ## Open items
-Domain for Fretwork · license check on the free sample library (own recordings later) · Wireframes approved: https://claude.ai/artifact/L1Unik9BmuYezYRvYCREG6
+Domain for Fretwork · license check on the free sample library (own recordings later) · Wireframes approved (private design canvas)
