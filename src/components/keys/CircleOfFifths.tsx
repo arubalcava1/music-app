@@ -10,7 +10,9 @@ export function CircleOfFifths({ active, size = 440 }: { active?: { tonic: strin
   const c = size / 2;
   const at = (i: number, r: number) => {
     const a = ((-90 + i * 30) * Math.PI) / 180;
-    return { left: c + r * Math.cos(a), top: c + r * Math.sin(a) };
+    // rounded: trig can differ in the last bit between server and browser, which breaks hydration
+    const round = (v: number) => Math.round(v * 100) / 100;
+    return { left: round(c + r * Math.cos(a)), top: round(c + r * Math.sin(a)) };
   };
   const activeIdx = active ? (active.mode === "major" ? CIRCLE_MAJOR : CIRCLE_MINOR).indexOf(active.tonic) : -1;
   const go = (tonic: string, mode: KeyMode) => {
@@ -21,19 +23,19 @@ export function CircleOfFifths({ active, size = 440 }: { active?: { tonic: strin
 
   return (
     <div role="group" aria-label="Circle of fifths" className="relative shrink-0" style={{ width: size, height: size, maxWidth: "100%" }}>
-      <div className="absolute inset-0 rounded-full border border-line-2 bg-paper-3" />
-      <div className="absolute rounded-full border border-dashed border-[#D9CDB4]" style={{ inset: 78 * k }} />
-      <div className="absolute flex flex-col items-center justify-center gap-1.5 rounded-full bg-ink text-paper" style={{ inset: 140 * k }}>
+      <div className="absolute inset-0 glass rounded-full border border-line-2 bg-paper-3" />
+      <div className="absolute rounded-full border border-dashed border-line" style={{ inset: 78 * k }} />
+      <div className="absolute flex flex-col items-center justify-center gap-1.5 slab rounded-full bg-slab text-slab-ink" style={{ inset: 140 * k }}>
         {active ? (
           <>
             <span className="font-display leading-none" style={{ fontSize: 34 * k }}>
               {pretty(active.tonic)}
               {active.mode === "minor" ? "m" : ""}
             </span>
-            <span className="font-mono text-[11px] text-[#BDB4A6]">{active.mode}</span>
+            <span className="font-mono text-[11px] text-slab-muted">{active.mode}</span>
           </>
         ) : (
-          <span className="px-4 text-center font-mono text-[11px] text-[#BDB4A6]">Pick a key</span>
+          <span className="px-4 text-center font-mono text-[11px] text-slab-muted">Pick a key</span>
         )}
       </div>
       {CIRCLE_MAJOR.map((t, i) => {
@@ -48,7 +50,7 @@ export function CircleOfFifths({ active, size = 440 }: { active?: { tonic: strin
             aria-label={`${pretty(t)} major`}
             onClick={() => go(t, "major")}
             className={`absolute flex items-center justify-center rounded-full border font-display transition-[transform,background] duration-200 hover:scale-110 ${
-              on ? "border-root bg-root text-white" : near ? "border-third bg-[#F2E2BF] text-ink" : "border-line bg-paper text-ink"
+              on ? "border-root bg-root text-white" : near ? "border-third bg-tint-third text-ink" : "border-line bg-paper text-ink"
             }`}
             style={{ left: p.left, top: p.top, width: 52 * k, height: 52 * k, margin: `${-26 * k}px 0 0 ${-26 * k}px`, fontSize: 19 * k }}
           >

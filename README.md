@@ -8,7 +8,7 @@ A guitar companion: chords, scales, keys and ear training on one fretboard you c
 - **Scales**: full-neck maps, the positions guitarists learn, playback with a moving highlight, and a drone to practise against.
 - **Keys & progressions**: an interactive circle of fifths, the chords of every key, and a progression builder that loops with real strums. Progressions are shareable by link.
 - **Ear training**: name the open string, find notes on the neck, hear intervals and chord qualities. Sessions adapt to what you miss.
-- Instrument settings (six tunings, capo, left-handed neck, note labels) and ⌘K search.
+- Instrument settings (six tunings, capo, left-handed neck, note labels), light and dark themes, and ⌘K search.
 
 ## Stack
 

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSettings, useTuning, type LabelMode } from "@/lib/store/settings";
 import { TUNINGS, tuningLabel } from "@/lib/guitar/tunings";
 import { useAudioStatus } from "@/lib/audio/engine";
+import { setTheme, useTheme, type ThemePref } from "@/lib/theme";
 
 const LABELS: { id: LabelMode; name: string }[] = [
   { id: "names", name: "Notes" },
@@ -12,13 +13,20 @@ const LABELS: { id: LabelMode; name: string }[] = [
   { id: "none", name: "Off" },
 ];
 
-/** The ⚙ instrument panel: tuning, capo, labels, handedness, volume. */
+const THEMES: { id: ThemePref; name: string }[] = [
+  { id: "light", name: "Light" },
+  { id: "dark", name: "Dark" },
+  { id: "system", name: "System" },
+];
+
+/** The ⚙ instrument panel: appearance, tuning, capo, labels, handedness, volume. */
 export function InstrumentMenu({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const tuning = useTuning();
   const s = useSettings();
   const audio = useAudioStatus((a) => a.status);
+  const theme = useTheme((t) => t.pref);
 
   useEffect(() => {
     if (!open) return;
@@ -53,8 +61,23 @@ export function InstrumentMenu({ compact = false }: { compact?: boolean }) {
         <div
           role="dialog"
           aria-label="Instrument settings"
-          className="rise absolute right-0 top-[calc(100%+10px)] z-40 w-[340px] rounded-2xl border border-line-2 bg-paper-3 p-5 shadow-[0_30px_60px_-20px_rgba(28,26,23,.35)]"
+          className="pop rise absolute right-0 top-[calc(100%+10px)] z-40 w-[340px] max-w-[calc(100vw-24px)] rounded-2xl border border-line-2 bg-paper-3 p-5 shadow-[0_30px_60px_-20px_rgba(28,26,23,.35)]"
         >
+          <Label>Appearance</Label>
+          <div role="group" aria-label="Appearance" className="mb-5 flex rounded-full bg-paper-2 p-1">
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={theme === t.id}
+                onClick={() => setTheme(t.id)}
+                className={`flex-1 rounded-full py-2 text-[13px] font-medium ${theme === t.id ? "seg-on bg-paper-3 shadow-sm" : "text-ink-2 hover:text-ink"}`}
+              >
+                {t.name}
+              </button>
+            ))}
+          </div>
+
           <Label>Tuning</Label>
           <div className="grid grid-cols-2 gap-1.5">
             {TUNINGS.map((t) => (
@@ -63,10 +86,10 @@ export function InstrumentMenu({ compact = false }: { compact?: boolean }) {
                 type="button"
                 aria-pressed={t.id === tuning.id}
                 onClick={() => s.set({ tuningId: t.id })}
-                className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${t.id === tuning.id ? "border-ink bg-ink text-paper" : "border-line hover:bg-paper-2"}`}
+                className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${t.id === tuning.id ? "border-ink bg-ink text-paper dark:border-brass dark:bg-paper-2 dark:text-ink" : "border-line hover:bg-paper-2"}`}
               >
                 <span className="block text-[13px] font-medium">{t.name}</span>
-                <span className={`block font-mono text-[11px] ${t.id === tuning.id ? "text-paper/70" : "text-muted"}`}>{tuningLabel(t)}</span>
+                <span className={`block font-mono text-[11px] ${t.id === tuning.id ? "text-paper/70 dark:text-brass-ink" : "text-muted"}`}>{tuningLabel(t)}</span>
               </button>
             ))}
           </div>
@@ -94,7 +117,7 @@ export function InstrumentMenu({ compact = false }: { compact?: boolean }) {
                 type="button"
                 aria-pressed={s.labels === l.id}
                 onClick={() => s.set({ labels: l.id })}
-                className={`flex-1 rounded-full py-2 text-[13px] font-medium ${s.labels === l.id ? "bg-paper-3 shadow-sm" : ""}`}
+                className={`flex-1 rounded-full py-2 text-[13px] font-medium ${s.labels === l.id ? "seg-on bg-paper-3 shadow-sm" : ""}`}
               >
                 {l.name}
               </button>
@@ -119,7 +142,7 @@ export function InstrumentMenu({ compact = false }: { compact?: boolean }) {
               value={s.volume}
               aria-label="Volume"
               onChange={(e) => s.set({ volume: Number(e.target.value) })}
-              className="mt-2 w-full accent-[#B8862F]"
+              className="mt-2 w-full accent-brass"
             />
           </div>
         </div>
@@ -140,7 +163,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
       aria-checked={on}
       aria-label={label}
       onClick={() => onChange(!on)}
-      className={`relative h-6 w-11 rounded-full transition-colors ${on ? "bg-fifth" : "bg-[#B9AE9B]"}`}
+      className={`relative h-6 w-11 rounded-full transition-colors ${on ? "bg-fifth" : "bg-switch-off"}`}
     >
       <span className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-[left] duration-200 ${on ? "left-6" : "left-1"}`} />
     </button>
@@ -151,8 +174,8 @@ function SlidersIcon() {
   return (
     <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
       <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-      <circle cx="9" cy="10" r="2" fill="#F4EFE6" />
-      <circle cx="15" cy="18" r="2" fill="#F4EFE6" />
+      <circle cx="9" cy="10" r="2" className="fill-paper" />
+      <circle cx="15" cy="18" r="2" className="fill-paper" />
     </svg>
   );
 }

@@ -48,8 +48,8 @@ export function CommandPalette() {
       label="Search chords, scales, keys"
       shouldFilter={!!query}
       loop
-      overlayClassName="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm"
-      contentClassName="fixed left-1/2 top-[12vh] z-50 w-[min(640px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-[18px] bg-paper-3 shadow-[0_40px_80px_-20px_rgba(28,26,23,.45)] rise"
+      overlayClassName="fixed inset-0 z-50 bg-slab/40 backdrop-blur-sm dark:bg-black/60"
+      contentClassName="fixed left-1/2 top-[12vh] z-50 w-[min(640px,calc(100vw-32px))] pop -translate-x-1/2 overflow-hidden rounded-[18px] border border-transparent bg-paper-3 shadow-[0_40px_80px_-20px_rgba(28,26,23,.45)] rise"
     >
       <div className="flex items-center gap-3 border-b border-line-2 px-5 py-4">
         <SearchIcon />

@@ -29,7 +29,7 @@ export default function ScalesIndex() {
                 const root = s.flavour === "minor" ? "A" : "G";
                 const info = getScale(root, s);
                 return (
-                  <div key={s.slug} className="flex flex-col gap-4 rounded-[18px] border border-line-2 bg-paper-3 p-6">
+                  <div key={s.slug} className="glass flex flex-col gap-4 rounded-[18px] border border-line-2 bg-paper-3 p-6">
                     <Link href={`/scales/${noteToSlug(root)}/${s.slug}`} className="font-display text-[30px] capitalize leading-none text-ink hover:text-brass-ink">
                       {s.name}
                     </Link>
@@ -43,7 +43,7 @@ export default function ScalesIndex() {
                     </div>
                     <div className="mt-auto flex flex-wrap gap-1 border-t border-line-2 pt-4">
                       {rootsFor(s).map((r) => (
-                        <Link key={r} href={`/scales/${noteToSlug(r)}/${s.slug}`} className="flex h-8 min-w-8 items-center justify-center rounded-md px-1 font-display text-sm text-ink-2 hover:bg-ink hover:text-paper">
+                        <Link key={r} href={`/scales/${noteToSlug(r)}/${s.slug}`} className="flex h-8 min-w-8 items-center justify-center rounded-md px-1 font-display text-sm text-ink-2 hover:bg-accent hover:text-accent-ink">
                           {pretty(r)}
                         </Link>
                       ))}

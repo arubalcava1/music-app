@@ -85,14 +85,14 @@ export function ScaleExplorer({ heading, title, rootChroma, tones }: { heading: 
         <div className="flex flex-col gap-4 md:items-end">
           <div className="flex flex-wrap gap-1.5">
             {tones.map((t) => (
-              <div key={t.note} className="w-16 rounded-xl border border-line-2 bg-paper-3 py-3 text-center" style={{ borderBottom: `4px solid ${TONE_COLORS[t.role].bg}` }} title={t.intervalName}>
+              <div key={t.note} className="glass w-16 rounded-xl border border-line-2 bg-paper-3 py-3 text-center" style={{ borderBottom: `4px solid ${TONE_COLORS[t.role].bg}` }} title={t.intervalName}>
                 <div className="font-mono text-xs text-muted">{t.degree}</div>
                 <div className="mt-2 font-display text-[26px] leading-none">{pretty(t.note)}</div>
               </div>
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => run(false)} className="flex items-center gap-2 rounded-full bg-ink px-5 py-[13px] text-sm font-medium leading-none text-paper transition-transform hover:-translate-y-0.5">
+            <button type="button" onClick={() => run(false)} className="flex items-center gap-2 metal rounded-full bg-accent px-5 py-[13px] text-sm font-medium leading-none text-accent-ink transition-transform hover:-translate-y-0.5">
               <PlayIcon /> Play ascending
             </button>
             <button type="button" onClick={() => run(true)} className="rounded-full border border-ink px-[18px] py-3 text-sm font-medium leading-none hover:bg-paper-2">
@@ -104,7 +104,7 @@ export function ScaleExplorer({ heading, title, rootChroma, tones }: { heading: 
               onClick={toggleDrone}
               className={`flex items-center gap-2 rounded-full border px-[18px] py-3 text-sm font-medium leading-none transition-colors ${drone ? "border-fifth bg-fifth text-white" : "border-line hover:bg-paper-2"}`}
             >
-              <span className={`h-2 w-2 rounded-full ${drone ? "bg-white" : "bg-[#B9AE9B]"}`} />
+              <span className={`h-2 w-2 rounded-full ${drone ? "bg-white" : "bg-switch-off"}`} />
               Drone on {pretty(tones[0].note)}
             </button>
           </div>

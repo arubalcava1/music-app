@@ -12,7 +12,7 @@ import { chordLabel, numeralFor, qualityFor, type ChordMode, type DiatonicChord,
 import { PROGRESSIONS, decodeDegrees, encodeDegrees } from "@/lib/theory/progressions";
 import { chroma, pretty } from "@/lib/theory/notes";
 
-const FN_COLOR: Record<HarmonicFunction, string> = { tonic: "#4F6B52", subdominant: "#C8952C", dominant: "#B4412C" };
+const FN_COLOR: Record<HarmonicFunction, string> = { tonic: "var(--color-fifth)", subdominant: "var(--color-third)", dominant: "var(--color-root)" };
 const FN_NAME: Record<HarmonicFunction, string> = { tonic: "Tonic", subdominant: "Sub", dominant: "Dom" };
 const PATTERN: { vel: number; up: boolean }[] = [
   { vel: 1, up: false },
@@ -169,7 +169,7 @@ export function KeyStudio({ keyInfo, capoTip, circle, heading }: { keyInfo: KeyI
               type="button"
               onClick={() => tap(c)}
               aria-label={`${numeralFor(c, mode)}, ${chordLabel(c, mode)}${c.borrowed ? ", borrowed from harmonic minor" : ""}: play and add`}
-              className="flex flex-col items-center gap-2.5 rounded-[14px] border border-line-2 bg-paper-3 px-1.5 pb-3.5 pt-4 text-ink transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-ink active:scale-[.97]"
+              className="glass flex flex-col items-center gap-2.5 rounded-[14px] border border-line-2 bg-paper-3 px-1.5 pb-3.5 pt-4 text-ink transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-ink active:scale-[.97]"
               style={{ boxShadow: `inset 0 4px 0 ${FN_COLOR[c.fn]}` }}
             >
               <span className="font-display text-[24px] leading-none md:text-[26px]">{numeralFor(c, mode)}</span>
@@ -188,25 +188,25 @@ export function KeyStudio({ keyInfo, capoTip, circle, heading }: { keyInfo: KeyI
         </div>
         </div>
       </section>
-        <section aria-label="Progression builder" className="mt-12 rounded-[22px] bg-ink px-6 pb-7 pt-8 text-paper md:px-8">
+        <section aria-label="Progression builder" className="mt-12 slab rounded-[22px] bg-slab px-6 pb-7 pt-8 text-slab-ink md:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="mb-2 text-xs font-semibold uppercase leading-none tracking-[0.16em] text-brass-light">Write</p>
               <h2 className="font-display text-[34px] font-[350] leading-tight tracking-[-0.02em]">Your progression in {keyInfo.name}</h2>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center rounded-full border border-[#4A443C]">
-                <button type="button" aria-label="Slower" onClick={() => setBpm((b) => clampBpm(b - 4))} className="h-10 w-10 rounded-full text-lg hover:bg-white/10">
+              <div className="flex items-center rounded-full border border-slab-line">
+                <button type="button" aria-label="Slower" onClick={() => setBpm((b) => clampBpm(b - 4))} className="h-10 w-10 rounded-full text-lg hover:bg-slab-2">
                   −
                 </button>
                 <span className="min-w-[74px] text-center font-mono text-[13px] tabular" aria-live="polite">
                   {bpm} BPM
                 </span>
-                <button type="button" aria-label="Faster" onClick={() => setBpm((b) => clampBpm(b + 4))} className="h-10 w-10 rounded-full text-lg hover:bg-white/10">
+                <button type="button" aria-label="Faster" onClick={() => setBpm((b) => clampBpm(b + 4))} className="h-10 w-10 rounded-full text-lg hover:bg-slab-2">
                   +
                 </button>
               </div>
-              <button type="button" onClick={() => setProg((p) => p.slice(0, -1))} disabled={!prog.length} className="h-[42px] rounded-full border border-[#4A443C] px-4 text-sm font-medium hover:bg-white/10 disabled:opacity-40">
+              <button type="button" onClick={() => setProg((p) => p.slice(0, -1))} disabled={!prog.length} className="h-[42px] rounded-full border border-slab-line px-4 text-sm font-medium hover:bg-slab-2 disabled:opacity-40">
                 Undo
               </button>
               <button
@@ -215,7 +215,7 @@ export function KeyStudio({ keyInfo, capoTip, circle, heading }: { keyInfo: KeyI
                   stop();
                   setProg([]);
                 }}
-                className="h-[42px] rounded-full border border-[#4A443C] px-4 text-sm font-medium hover:bg-white/10"
+                className="h-[42px] rounded-full border border-slab-line px-4 text-sm font-medium hover:bg-slab-2"
               >
                 Clear
               </button>
@@ -223,7 +223,7 @@ export function KeyStudio({ keyInfo, capoTip, circle, heading }: { keyInfo: KeyI
                 type="button"
                 onClick={() => (playing ? stop() : start())}
                 disabled={!prog.length}
-                className="h-[42px] rounded-full bg-brass-light px-5 text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5 disabled:opacity-40"
+                className="h-[42px] metal rounded-full bg-brass-light px-5 text-sm font-semibold text-on-brass transition-transform hover:-translate-y-0.5 disabled:opacity-40"
               >
                 {playing ? "Stop" : "Play loop"}
               </button>
@@ -238,7 +238,7 @@ export function KeyStudio({ keyInfo, capoTip, circle, heading }: { keyInfo: KeyI
                 <div
                   key={i}
                   className={`flex h-[104px] flex-col items-center justify-center gap-2 rounded-[14px] border transition-colors ${
-                    on ? "border-brass-light bg-brass-light text-ink" : has ? "border-[#4A443C] bg-[#2A2622]" : "border-dashed border-[#4A443C] text-[#7D7468]"
+                    on ? "metal border-brass-light bg-brass-light text-on-brass" : has ? "border-slab-line bg-slab-2" : "border-dashed border-slab-line text-slab-dim"
                   }`}
                 >
                   <span className="font-display text-[26px] leading-none">{c ? numeralFor(c, mode) : "+"}</span>
@@ -248,7 +248,7 @@ export function KeyStudio({ keyInfo, capoTip, circle, heading }: { keyInfo: KeyI
               );
             })}
           </div>
-          <div className="mt-6 rounded-2xl bg-paper p-4 text-ink md:p-5">
+          <div className="mt-6 rounded-2xl bg-paper p-4 text-ink dark:border dark:border-slab-line dark:bg-black/30 md:p-5">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 px-1">
               <span className="font-display text-xl">
                 {chordLabel(focusChord, mode)} <span className="font-mono text-xs text-muted">{focusShape ? tabString(focusShape.frets, capo) : ""}</span>
@@ -257,7 +257,7 @@ export function KeyStudio({ keyInfo, capoTip, circle, heading }: { keyInfo: KeyI
             </div>
             <Fretboard dots={dots} frets={12} height={170} ariaLabel={`${chordLabel(focusChord, mode)} shape`} />
           </div>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-[#9E9588]">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-slab-muted">
             <button
               type="button"
               onClick={async () => {
@@ -265,7 +265,7 @@ export function KeyStudio({ keyInfo, capoTip, circle, heading }: { keyInfo: KeyI
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1800);
               }}
-              className="rounded-full border border-[#4A443C] px-3.5 py-2 text-paper hover:bg-white/10"
+              className="rounded-full border border-slab-line px-3.5 py-2 text-slab-ink hover:bg-slab-2"
             >
               {copied ? "Link copied" : "Copy share link"}
             </button>
@@ -295,7 +295,7 @@ export function KeyStudio({ keyInfo, capoTip, circle, heading }: { keyInfo: KeyI
                   // let the new chord type's shapes settle before the loop starts
                   setTimeout(() => restartRef.current(p.degrees), 0);
                 }}
-                className="rounded-full border border-ink px-4 py-2.5 text-[13px] font-medium leading-none hover:bg-ink hover:text-paper"
+                className="rounded-full border border-ink px-4 py-2.5 text-[13px] font-medium leading-none hover:bg-accent hover:text-accent-ink"
               >
                 Load &amp; play
               </button>

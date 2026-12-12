@@ -48,7 +48,7 @@ export default function ChordsIndex() {
                           <td key={r} className="p-1">
                             <Link
                               href={`/chords/${noteToSlug(r)}/${q.slug}`}
-                              className="flex h-11 items-center justify-center rounded-lg font-mono text-[13px] text-ink transition-colors hover:bg-ink hover:text-paper"
+                              className="flex h-11 items-center justify-center rounded-lg font-mono text-[13px] text-ink transition-colors hover:bg-accent hover:text-accent-ink"
                             >
                               {pretty(r + q.suffix)}
                             </Link>

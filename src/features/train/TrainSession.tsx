@@ -196,7 +196,7 @@ export function TrainSession({ modeId }: { modeId: ModeId }) {
               key={m}
               href={`/train/${m}`}
               aria-current={m === modeId ? "page" : undefined}
-              className={`rounded-full px-4 py-2.5 text-sm font-medium leading-none ${m === modeId ? "bg-ink text-paper" : "text-ink hover:bg-paper-3"}`}
+              className={`rounded-full px-4 py-2.5 text-sm font-medium leading-none ${m === modeId ? "metal bg-accent text-accent-ink" : "text-ink hover:bg-paper-3"}`}
             >
               {MODES[m].title}
             </Link>
@@ -235,7 +235,7 @@ export function TrainSession({ modeId }: { modeId: ModeId }) {
 
       {!done ? (
         <div className="flex flex-wrap items-start gap-6">
-          <section aria-label="Question" className="min-w-0 flex-[1_1_700px] rounded-3xl border border-line-2 bg-paper-3 px-5 pb-8 pt-7 md:px-9">
+          <section aria-label="Question" className="min-w-0 flex-[1_1_700px] glass rounded-3xl border border-line-2 bg-paper-3 px-5 pb-8 pt-7 md:px-9">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <span className="font-mono text-[13px] text-ink-2 tabular" aria-live="polite">
                 Round {roundNo} of {rounds}
@@ -245,7 +245,7 @@ export function TrainSession({ modeId }: { modeId: ModeId }) {
                   <span
                     key={i}
                     className="h-1.5 max-w-7 flex-1 rounded-full"
-                    style={{ background: i < results.length ? (results[i].correct ? "#4F6B52" : "#B4412C") : i === results.length ? "#1C1A17" : "#E4DBCB" }}
+                    style={{ background: i < results.length ? (results[i].correct ? "var(--color-fifth)" : "var(--color-root)") : i === results.length ? "var(--color-ink)" : "var(--color-line-2)" }}
                   />
                 ))}
               </div>
@@ -257,7 +257,7 @@ export function TrainSession({ modeId }: { modeId: ModeId }) {
                 type="button"
                 onClick={replay}
                 aria-label="Play the sound again"
-                className={`flex h-[116px] w-[116px] items-center justify-center rounded-full bg-ink text-paper shadow-[0_18px_40px_-16px_rgba(28,26,23,.6)] transition-transform hover:scale-105 active:scale-95 ${pulse ? "pulse-ring" : ""}`}
+                className={`flex h-[116px] w-[116px] items-center justify-center metal rounded-full bg-accent text-accent-ink shadow-[0_18px_40px_-16px_rgba(28,26,23,.6)] transition-transform hover:scale-105 active:scale-95 ${pulse ? "pulse-ring" : ""}`}
               >
                 <svg aria-hidden width="34" height="34" viewBox="0 0 12 12">
                   <path d="M3 1.5l7.5 4.5L3 10.5z" fill="currentColor" />
@@ -304,7 +304,7 @@ export function TrainSession({ modeId }: { modeId: ModeId }) {
                   </button>
                 )}
                 {answered && (
-                  <button type="button" onClick={next} className="rounded-full bg-ink px-5 py-[13px] text-sm font-medium leading-none text-paper hover:-translate-y-0.5">
+                  <button type="button" onClick={next} className="metal rounded-full bg-accent px-5 py-[13px] text-sm font-medium leading-none text-accent-ink hover:-translate-y-0.5">
                     {results.length >= rounds ? "See results" : "Next →"}
                   </button>
                 )}
@@ -346,12 +346,12 @@ export function TrainSession({ modeId }: { modeId: ModeId }) {
           </aside>
         </div>
       ) : (
-        <section aria-label="Results" className="rise flex flex-col gap-10 rounded-3xl bg-ink p-8 text-paper md:p-14">
+        <section aria-label="Results" className="rise flex flex-col gap-10 slab rounded-3xl bg-slab p-8 text-slab-ink md:p-14">
           <div className="flex flex-wrap items-center gap-10 md:gap-14">
-            <div className="flex h-[200px] w-[200px] items-center justify-center rounded-full" style={{ background: `conic-gradient(#D9A944 ${(score / rounds) * 360}deg, #3A342E 0)` }}>
-              <div className="flex h-[164px] w-[164px] flex-col items-center justify-center gap-1 rounded-full bg-ink">
+            <div className="flex h-[200px] w-[200px] items-center justify-center rounded-full" style={{ background: `conic-gradient(var(--color-brass-light) ${(score / rounds) * 360}deg, var(--color-slab-track) 0)` }}>
+              <div className="flex h-[164px] w-[164px] flex-col items-center justify-center gap-1 rounded-full bg-slab">
                 <span className="font-display text-[54px] leading-none">{score}</span>
-                <span className="font-mono text-xs text-[#BDB4A6]">of {rounds}</span>
+                <span className="font-mono text-xs text-slab-muted">of {rounds}</span>
               </div>
             </div>
             <div className="min-w-0 flex-[1_1_360px]">
@@ -359,21 +359,21 @@ export function TrainSession({ modeId }: { modeId: ModeId }) {
               <h2 className="font-display text-[44px] font-[350] leading-[1.05] tracking-[-0.03em] md:text-[48px]">
                 {score / rounds >= 0.9 ? "Your ears are tuned." : score / rounds >= 0.6 ? "Solid. Getting there." : "A good start."}
               </h2>
-              <p className="mb-7 mt-3.5 text-base text-[#BDB4A6]">
+              <p className="mb-7 mt-3.5 text-base text-slab-muted">
                 {weakest ? `${weakest.label} tripped you up most. It will come up more next time.` : "No misses. Try a harder level next."}
               </p>
               <div className="flex flex-wrap gap-2.5">
-                <button type="button" onClick={restart} className="rounded-full bg-brass-light px-[22px] py-[15px] text-[15px] font-semibold leading-none text-ink hover:-translate-y-0.5">
+                <button type="button" onClick={restart} className="metal rounded-full bg-brass-light px-[22px] py-[15px] text-[15px] font-semibold leading-none text-on-brass hover:-translate-y-0.5">
                   Go again
                 </button>
-                <Link href="/train" className="rounded-full border border-muted px-[22px] py-[14px] text-[15px] font-medium leading-none text-paper hover:bg-white/10">
+                <Link href="/train" className="rounded-full border border-slab-dim px-[22px] py-[14px] text-[15px] font-medium leading-none text-slab-ink hover:bg-slab-2">
                   All modes
                 </Link>
               </div>
             </div>
           </div>
           {modeId === "notes" && heatDots.length > 0 && (
-            <div className="rounded-2xl bg-paper p-4 text-ink md:p-6">
+            <div className="rounded-2xl bg-paper p-4 text-ink dark:border dark:border-slab-line dark:bg-black/30 md:p-6">
               <p className="mb-3 font-mono text-xs text-muted">Where you found it, and where you didn’t</p>
               <Fretboard dots={heatDots} frets={NECK_FRETS} height={180} playable={false} ariaLabel="Results heatmap on the fretboard" />
             </div>
@@ -405,10 +405,10 @@ function Bar({ label, a, c, dark }: { label: string; a: number; c: number; dark?
   return (
     <div className="flex items-center gap-3 py-[7px]">
       <span className="w-12 font-display text-lg leading-none">{label}</span>
-      <span className={`h-2 flex-1 overflow-hidden rounded ${dark ? "bg-[#3A342E]" : "bg-paper-2"}`}>
-        <span className="block h-full rounded" style={{ width: `${pct}%`, background: a && c / a < 0.6 ? "#B4412C" : "#4F6B52" }} />
+      <span className={`h-2 flex-1 overflow-hidden rounded ${dark ? "bg-slab-track" : "bg-paper-2"}`}>
+        <span className="block h-full rounded" style={{ width: `${pct}%`, background: a && c / a < 0.6 ? "var(--color-root)" : "var(--color-fifth)" }} />
       </span>
-      <span className={`w-9 text-right font-mono text-xs tabular ${dark ? "text-[#BDB4A6]" : "text-ink-2"}`}>{a ? `${c}/${a}` : "–"}</span>
+      <span className={`w-9 text-right font-mono text-xs tabular ${dark ? "text-slab-muted" : "text-ink-2"}`}>{a ? `${c}/${a}` : "–"}</span>
     </div>
   );
 }

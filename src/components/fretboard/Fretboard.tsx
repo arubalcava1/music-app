@@ -149,8 +149,11 @@ export function Fretboard({ dots, frets = 15, height = 200, showNumbers = true, 
               left: lefty ? 0 : `${GUTTER}%`,
               right: lefty ? `${GUTTER}%` : 0,
               borderRadius: lefty ? "10px 6px 6px 10px" : "6px 10px 10px 6px",
-              background: "linear-gradient(180deg,#4b2d1e 0%,#3B2418 45%,#2e1b11 100%)",
-              boxShadow: "0 24px 40px -24px rgba(47,28,18,.75), inset 0 1px 0 rgba(255,255,255,.07)",
+              background: "var(--fb-wood)",
+              boxShadow: "var(--fb-shadow)",
+              // cream binding along the edges (dark theme only; transparent in light)
+              borderTop: "3px solid var(--fb-binding)",
+              borderBottom: "3px solid var(--fb-binding)",
             }}
           >
             <div
@@ -160,6 +163,9 @@ export function Fretboard({ dots, frets = 15, height = 200, showNumbers = true, 
                   "repeating-linear-gradient(179deg,rgba(255,255,255,.03) 0 1px,transparent 1px 6px),repeating-linear-gradient(181deg,rgba(0,0,0,.08) 0 2px,transparent 2px 11px)",
               }}
             />
+            {/* clear coat: a soft top sheen and a slow drifting reflection (dark theme only) */}
+            <div aria-hidden className="neck-sheen pointer-events-none absolute inset-0" />
+            <div aria-hidden className="neck-gloss pointer-events-none absolute inset-0" />
           </div>
 
           {/* inlays */}
@@ -352,7 +358,7 @@ function Inlay({ left, top }: { left: number; top: number }) {
         width: 11,
         height: 11,
         margin: "-5.5px 0 0 -5.5px",
-        background: "radial-gradient(circle at 35% 30%,#fffaf0,#d9ccb3)",
+        background: "var(--fb-inlay)",
         opacity: 0.9,
       }}
     />

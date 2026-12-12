@@ -19,7 +19,7 @@ export function Segmented<T extends string | number>({
           type="button"
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`min-w-10 rounded-full px-3 py-2 text-[13px] font-medium leading-none transition-colors ${o.value === value ? "bg-paper-3 shadow-[0_1px_2px_rgba(28,26,23,.08)]" : "text-ink-2 hover:text-ink"}`}
+          className={`min-w-10 rounded-full px-3 py-2 text-[13px] font-medium leading-none transition-colors ${o.value === value ? "seg-on bg-paper-3 shadow-[0_1px_2px_rgba(28,26,23,.08)]" : "text-ink-2 hover:text-ink"}`}
         >
           {o.label}
         </button>

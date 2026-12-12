@@ -93,7 +93,7 @@ export function ChordExplorer({ heading, title, rootChroma, qualitySlug, tones }
             {tones.map((t) => (
               <div
                 key={t.note}
-                className="w-[118px] rounded-[14px] border border-line-2 bg-paper-3 px-4 pb-4 pt-3.5"
+                className="glass w-[118px] rounded-[14px] border border-line-2 bg-paper-3 px-4 pb-4 pt-3.5"
                 style={{ borderTop: `4px solid ${TONE_COLORS[t.role].bg}` }}
               >
                 <div className="font-mono text-[11px] text-muted">{t.degree}</div>
@@ -103,7 +103,7 @@ export function ChordExplorer({ heading, title, rootChroma, qualitySlug, tones }
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => doStrum("down")} className="flex items-center gap-2 rounded-full bg-ink px-5 py-[13px] text-sm font-medium leading-none text-paper transition-transform hover:-translate-y-0.5">
+            <button type="button" onClick={() => doStrum("down")} className="flex items-center gap-2 metal rounded-full bg-accent px-5 py-[13px] text-sm font-medium leading-none text-accent-ink transition-transform hover:-translate-y-0.5">
               <PlayIcon /> Strum
             </button>
             <button type="button" onClick={doArp} className="rounded-full border border-ink px-[18px] py-3 text-sm font-medium leading-none hover:bg-paper-2">
@@ -169,7 +169,7 @@ export function ChordExplorer({ heading, title, rootChroma, qualitySlug, tones }
           )}
         </div>
         {cur && (
-          <aside aria-label="Chord diagram" className="flex flex-[0_1_300px] flex-col items-center gap-3 self-start rounded-[18px] border border-line-2 bg-paper-3 px-6 pb-5 pt-6">
+          <aside aria-label="Chord diagram" className="flex flex-[0_1_300px] flex-col items-center gap-3 glass self-start rounded-[18px] border border-line-2 bg-paper-3 px-6 pb-5 pt-6">
             <div className="flex w-full justify-between font-mono text-[11px] text-muted">
               <span>{cur.label}</span>
               <span>fingers</span>

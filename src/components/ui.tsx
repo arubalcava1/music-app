@@ -27,7 +27,7 @@ export function PillLink({ href, active, children, className = "" }: { href: str
       aria-current={active ? "page" : undefined}
       scroll={false}
       className={`inline-flex min-w-[42px] items-center justify-center rounded-full border px-3 py-2 text-[13px] font-medium leading-none transition-colors ${
-        active ? "border-ink bg-ink text-paper" : "border-line text-ink hover:bg-paper-2"
+        active ? "metal border-ink bg-accent text-accent-ink" : "border-line text-ink hover:bg-paper-2"
       } ${className}`}
     >
       {children}

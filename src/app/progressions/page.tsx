@@ -27,7 +27,7 @@ export default function ProgressionsPage() {
               <Link
                 key={p.id}
                 href={`/keys/${k.slug}?p=${encodeDegrees(p.degrees)}${p.dominant ? "&chords=dom" : ""}`}
-                className="group flex flex-col gap-3 rounded-[18px] border border-line-2 bg-paper-3 p-6 text-ink transition-colors hover:border-ink"
+                className="glass group flex flex-col gap-3 rounded-[18px] border border-line-2 bg-paper-3 p-6 text-ink transition-colors hover:border-ink"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brass-ink">{p.mood}</span>

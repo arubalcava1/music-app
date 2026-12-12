@@ -4,6 +4,8 @@ import { SiteNav, MobileTabBar } from "@/components/site/SiteNav";
 import { CommandPalette } from "@/components/site/CommandPalette";
 import { Providers } from "@/components/site/Providers";
 import { Footer } from "@/components/site/Footer";
+import { InlineScript } from "@/components/site/InlineScript";
+import { THEME_SCRIPT } from "@/lib/theme-script";
 import "./globals.css";
 
 const fraunces = Fraunces({ subsets: ["latin"], axes: ["opsz"], variable: "--font-fraunces", display: "swap" });
@@ -17,13 +19,22 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Fretwork", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#F4EFE6" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F4EFE6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D0B09" },
+  ],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* sets data-theme before first paint, so dark mode never flashes light */}
+        <InlineScript html={THEME_SCRIPT} />
+      </head>
       <body className="min-h-screen">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-ink">
           Skip to content
         </a>
         <SiteNav />

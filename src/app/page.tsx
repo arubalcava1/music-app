@@ -25,7 +25,7 @@ export default function Home() {
           <div className="rise min-w-0 flex-[1_1_620px]">
             <Eyebrow className="mb-6">A guitar companion</Eyebrow>
             <h1 className="font-display text-[clamp(60px,9vw,116px)] font-[350] leading-[0.92] tracking-[-0.04em]">
-              Pluck a <span className="text-root">string.</span>
+              Pluck a <span className="text-root dark:text-role-root">string.</span>
             </h1>
           </div>
           <div className="rise flex flex-[0_1_400px] flex-col gap-6 [animation-delay:120ms]">
@@ -33,10 +33,10 @@ export default function Home() {
               Chords, scales, keys and ear training on one neck you can hear. Pick a lens, and every note answers back.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/train/strings" className="rounded-full bg-ink px-[22px] py-[15px] text-[15px] font-medium leading-none text-paper transition-transform hover:-translate-y-0.5">
+              <Link href="/train/strings" className="metal rounded-full bg-accent px-[22px] py-[15px] text-[15px] font-medium leading-none text-accent-ink transition-transform hover:-translate-y-0.5">
                 Start ear training
               </Link>
-              <Link href="/chords" className="rounded-full border border-ink px-[22px] py-[14px] text-[15px] font-medium leading-none text-ink transition-colors hover:bg-paper-2">
+              <Link href="/chords" className="glass rounded-full border border-ink px-[22px] py-[14px] text-[15px] font-medium leading-none text-ink transition-colors hover:bg-paper-2">
                 Explore chords
               </Link>
             </div>

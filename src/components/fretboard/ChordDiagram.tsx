@@ -38,7 +38,7 @@ export function ChordDiagram({ voicing, openMidi, roleOf, nameOf, title, size = 
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${title}: ${tab}`} className="overflow-visible">
       {/* nut or position marker */}
       {base === 1 ? (
-        <rect x={padL - 1} y={padT - (sm ? 3 : 5)} width={gapX * 5 + 2} height={sm ? 4 : 7} rx={1} fill={capo ? "#4A443C" : "#1C1A17"} />
+        <rect x={padL - 1} y={padT - (sm ? 3 : 5)} width={gapX * 5 + 2} height={sm ? 4 : 7} rx={1} className={capo ? "fill-ink-2" : "fill-ink"} />
       ) : (
         <text x={padL - (sm ? 6 : 12)} y={y(base) + 4} textAnchor="end" className="fill-muted font-mono" fontSize={sm ? 8 : 12}>
           {base}fr
@@ -50,10 +50,10 @@ export function ChordDiagram({ voicing, openMidi, roleOf, nameOf, title, size = 
         </text>
       )}
       {Array.from({ length: rows + 1 }, (_, j) => (
-        <line key={`h${j}`} x1={padL} x2={padL + gapX * 5} y1={padT + j * gapY} y2={padT + j * gapY} stroke="#1C1A17" strokeWidth={1.4} />
+        <line key={`h${j}`} x1={padL} x2={padL + gapX * 5} y1={padT + j * gapY} y2={padT + j * gapY} className="stroke-ink" strokeWidth={1.4} />
       ))}
       {Array.from({ length: 6 }, (_, s) => (
-        <line key={`v${s}`} x1={x(s)} x2={x(s)} y1={padT} y2={padT + rows * gapY} stroke="#1C1A17" strokeWidth={1.4} />
+        <line key={`v${s}`} x1={x(s)} x2={x(s)} y1={padT} y2={padT + rows * gapY} className="stroke-ink" strokeWidth={1.4} />
       ))}
       {/* open / muted markers */}
       {frets.map((f, s) =>
@@ -70,7 +70,7 @@ export function ChordDiagram({ voicing, openMidi, roleOf, nameOf, title, size = 
           width={x(barre.to) - x(barre.from) + r * 2}
           height={r * 2}
           rx={r}
-          fill="#1C1A17"
+          className="fill-ink"
         />
       )}
       {frets.map((f, s) => {
@@ -79,9 +79,9 @@ export function ChordDiagram({ voicing, openMidi, roleOf, nameOf, title, size = 
         const col = TONE_COLORS[roleOf(c)];
         return (
           <g key={`d${s}`}>
-            <circle cx={x(s)} cy={y(f)} r={r} fill={col.bg} stroke="#FBF8F2" strokeWidth={2} />
+            <circle cx={x(s)} cy={y(f)} r={r} className="stroke-paper-3" style={{ fill: col.bg }} strokeWidth={2} />
             {!sm && (
-              <text x={x(s)} y={y(f) + 4.5} textAnchor="middle" fontSize={13} fontWeight={600} fill={col.fg}>
+              <text x={x(s)} y={y(f) + 4.5} textAnchor="middle" fontSize={13} fontWeight={600} style={{ fill: col.fg }}>
                 {fingers[s] || ""}
               </text>
             )}

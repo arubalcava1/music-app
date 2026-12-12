@@ -10,7 +10,7 @@ export function TrainHub() {
   const total = Object.values(modes).reduce((a, m) => a + m.answered, 0);
   return (
     <>
-      <div className="mb-8 flex flex-wrap gap-8 rounded-[20px] border border-line-2 bg-paper-3 px-7 py-6">
+      <div className="glass mb-8 flex flex-wrap gap-8 rounded-[20px] border border-line-2 bg-paper-3 px-7 py-6">
         <Figure value={days ? `${days}` : "–"} label={days === 1 ? "day streak" : "day streak"} />
         <Figure value={total ? String(total) : "–"} label="answers so far" />
         <p className="ml-auto max-w-sm self-center text-sm leading-relaxed text-muted">Progress is saved in this browser. Short, daily sessions beat long, rare ones.</p>
