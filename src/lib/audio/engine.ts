@@ -7,6 +7,9 @@ type ToneModule = typeof import("tone");
  * - Tone.js is loaded lazily on the first user gesture (keeps it out of the initial bundle).
  * - Real acoustic guitar samples (every third semitone, pitch-shifted in between).
  * - Until the samples arrive, a plucked-string synth answers instantly so nothing is ever silent.
+ * - We own the AudioContext. Browsers only let it start inside an activating gesture (pointerup,
+ *   touchend, click, keydown; a finger's pointerdown does NOT count), so unlockAudio() is called
+ *   synchronously from those events and before every sound, and nothing ever waits on it.
  */
 
 const SAMPLE_NOTES = ["E2", "G2", "A#2", "C#3", "E3", "G3", "A#3", "C#4", "E4", "G4", "A#4", "C#5"];
@@ -22,6 +25,46 @@ let pluckIdx = 0;
 let drone: { stop: () => void } | null = null;
 let booting: Promise<void> | null = null;
 let volumeDb = -4;
+let ctx: AudioContext | null = null;
+let silentPlayed = false;
+
+/** The one AudioContext the whole app uses (created on demand, synchronously). */
+export function getAudioContext(): AudioContext | null {
+  if (ctx || typeof window === "undefined") return ctx;
+  const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  ctx = new Ctor({ latencyHint: "interactive" });
+  return ctx;
+}
+
+export function audioRunning() {
+  return ctx?.state === "running";
+}
+
+/**
+ * Start (or restart) audio. Synchronous and cheap: call it inside any user gesture handler.
+ * Safe to call repeatedly; it only does work while the context isn't running.
+ */
+export function unlockAudio() {
+  const c = getAudioContext();
+  if (!c) return;
+  try {
+    // iOS 17+: play through the silent switch, like a music app
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session && session.type !== "playback") session.type = "playback";
+  } catch {}
+  if (c.state !== "running") void c.resume().catch(() => {});
+  if (!silentPlayed) {
+    // a one-sample silent buffer started inside the gesture fully unlocks older iOS
+    silentPlayed = true;
+    try {
+      const src = c.createBufferSource();
+      src.buffer = c.createBuffer(1, 1, 22050);
+      src.connect(c.destination);
+      src.start(0);
+    } catch {}
+  }
+}
 
 const SAMPLE_BASE = "/samples/guitar-acoustic/";
 let samplesSettled: () => void = () => {};
@@ -54,8 +97,10 @@ export function ensureAudio(): Promise<void> {
   useAudioStatus.setState({ status: "loading" });
   booting = (async () => {
     const T = await import("tone");
+    const c = getAudioContext();
+    if (c) T.setContext(c);
     Tone = T;
-    await T.start();
+    // No `await T.start()`: outside a gesture it can hang forever. unlockAudio() resumes the context.
     const limiter = new T.Limiter(-1).toDestination();
     const reverb = new T.Reverb({ decay: 2.2, preDelay: 0.01, wet: 0.13 }).connect(limiter);
     const bus = new T.Gain(1).connect(reverb);
@@ -87,6 +132,7 @@ export function ensureAudio(): Promise<void> {
 
 /** Boot audio, then give the real samples a short head start before the first note. */
 async function ready() {
+  unlockAudio();
   await ensureAudio();
   await waitForSamples();
 }
@@ -114,6 +160,7 @@ function voice(midi: number, time: number, velocity: number, duration: number) {
 export type PlayOptions = { delay?: number; velocity?: number; duration?: number };
 
 export async function playNote(midi: number, opts: PlayOptions = {}) {
+  unlockAudio(); // must run before the first await, while we're still inside the gesture
   await ready();
   const t = Tone!.now() + 0.01 + (opts.delay ?? 0);
   voice(midi, t, opts.velocity ?? 0.85, opts.duration ?? 2.6);
@@ -121,6 +168,7 @@ export async function playNote(midi: number, opts: PlayOptions = {}) {
 
 /** Strum: strings fire in order with a small human stagger. */
 export async function strum(midis: number[], opts: { direction?: "down" | "up"; gap?: number; velocity?: number; delay?: number } = {}) {
+  unlockAudio();
   await ready();
   const order = opts.direction === "up" ? [...midis].reverse() : midis;
   const gap = opts.gap ?? 0.024;
@@ -140,6 +188,7 @@ export function playSequence(midis: number[], opts: { gap?: number; velocity?: n
   const gap = opts.gap ?? 0.28;
   const timers: ReturnType<typeof setTimeout>[] = [];
   let cancelled = false;
+  unlockAudio();
   void ready().then(() => {
     if (cancelled) return;
     const t0 = Tone!.now() + 0.05;
@@ -157,6 +206,7 @@ export function playSequence(midis: number[], opts: { gap?: number; velocity?: n
 
 /** A soft sustained root for practising scales against. */
 export async function startDrone(midi: number) {
+  unlockAudio();
   await ensureAudio();
   stopDrone();
   const T = Tone!;
