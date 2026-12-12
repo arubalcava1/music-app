@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 import { useSettings } from "@/lib/store/settings";
 import { useTraining } from "@/lib/store/training";
-import { setVolume, warmUp } from "@/lib/audio/engine";
+import { prefetchSamples, setVolume, warmUp } from "@/lib/audio/engine";
 
 /**
  * Client-only wiring:
  * - restores saved settings and training stats after hydration (server always renders defaults)
- * - starts loading the guitar on the first interaction, so the first pluck is instant
+ * - prefetches the guitar samples at idle and starts the audio engine on the first interaction
  * - keeps the engine volume in sync
  */
 export function Providers() {
@@ -20,9 +20,15 @@ export function Providers() {
     const first = () => warmUp();
     window.addEventListener("pointerdown", first, { once: true });
     window.addEventListener("keydown", first, { once: true });
+    // fetch the guitar samples while the page is idle, so the first pluck is the real guitar
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(() => prefetchSamples(), { timeout: 3000 })
+      : window.setTimeout(prefetchSamples, 1500);
     return () => {
       window.removeEventListener("pointerdown", first);
       window.removeEventListener("keydown", first);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
     };
   }, []);
 
