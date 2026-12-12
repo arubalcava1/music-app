@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useSettings } from "@/lib/store/settings";
 import { useTraining } from "@/lib/store/training";
-import { audioRunning, prefetchSamples, setVolume, unlockAudio, warmUp } from "@/lib/audio/engine";
+import { audioRunning, prefetchSamples, setVolume, suspendForBackground, unlockAudio, warmUp } from "@/lib/audio/engine";
 import { initTheme } from "@/lib/theme";
 
 /**
@@ -12,6 +12,7 @@ import { initTheme } from "@/lib/theme";
  * - prefetches the guitar samples at idle and starts loading the audio engine on the first touch
  * - unlocks audio on gestures browsers accept for that (finger lift, click, key), and again after
  *   interruptions such as a phone call or a locked screen
+ * - stops all sound when the page is hidden (the next tap rebuilds the engine cleanly)
  * - keeps the engine volume in sync
  * - loads the saved colour theme and follows the OS while it is "system"
  */
@@ -31,6 +32,13 @@ export function Providers() {
     const GESTURES = ["pointerup", "touchend", "click", "keydown"] as const;
     const opts = { capture: true, passive: true };
     GESTURES.forEach((ev) => window.addEventListener(ev, unlock, opts));
+    // Leaving the page (app switch, lock screen, tab switch): stop ringing notes and drop the context.
+    // Phones throttle hidden pages, which makes sound crackle, and can leave the context broken.
+    const onVisibility = () => {
+      if (document.hidden) suspendForBackground();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", suspendForBackground);
     // fetch the guitar samples while the page is idle, so the first pluck is the real guitar
     const idle = window.requestIdleCallback
       ? window.requestIdleCallback(() => prefetchSamples(), { timeout: 3000 })
@@ -39,6 +47,8 @@ export function Providers() {
       window.removeEventListener("pointerdown", first);
       window.removeEventListener("keydown", first);
       GESTURES.forEach((ev) => window.removeEventListener(ev, unlock, opts));
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", suspendForBackground);
       if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
     };

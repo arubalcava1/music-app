@@ -5,7 +5,7 @@ import { Fretboard, type FretDot } from "@/components/fretboard/Fretboard";
 import { Segmented } from "@/components/Segmented";
 import { PlayIcon, SectionHeading } from "@/components/ui";
 import { scalePositions } from "@/lib/guitar/positions";
-import { playSequence, startDrone, stopDrone, warmUp } from "@/lib/audio/engine";
+import { playSequence, startDrone, stopDrone, useAudioStatus, warmUp } from "@/lib/audio/engine";
 import { useSettings, useTuning, type LabelMode } from "@/lib/store/settings";
 import { SHARP_NAMES, ROLE_NAMES, pretty, type ToneRole } from "@/lib/theory/notes";
 import { labelFor, lookupFrom } from "@/lib/ui/labels";
@@ -22,7 +22,7 @@ export function ScaleExplorer({ heading, title, rootChroma, tones }: { heading: 
   const setSettings = useSettings((s) => s.set);
   const [pos, setPos] = useState(1);
   const [hot, setHot] = useState<string | null>(null);
-  const [drone, setDrone] = useState(false);
+  const drone = useAudioStatus((a) => a.droning);
   const cancel = useRef<() => void>(() => {});
 
   const lookup = useMemo(() => lookupFrom(tones, (c) => SHARP_NAMES[c]), [tones]);
@@ -67,12 +67,10 @@ export function ScaleExplorer({ heading, title, rootChroma, tones }: { heading: 
     warmUp();
     if (drone) {
       stopDrone();
-      setDrone(false);
     } else {
       // root in the low register: E2..D#3
       const m = 40 + ((rootChroma - 4 + 12) % 12);
       void startDrone(m);
-      setDrone(true);
     }
   };
 
